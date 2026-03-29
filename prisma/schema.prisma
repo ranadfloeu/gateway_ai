@@ -1,0 +1,403 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider   = "postgresql"
+  url        = env("DATABASE_URL")
+  directUrl   = env("DIRECT_URL")
+  relationMode = "prisma"
+}
+
+model User {
+  id               String             @id @default(cuid())
+  email            String             @unique
+  name             String?
+  password         String
+  role             String             @default("user")
+  balance          Float              @default(0)
+  status           String             @default("active")
+  dailyTokensUsed  Int                @default(0)
+  dailyTokensLimit Int                @default(20000)
+  lastTokenReset   DateTime           @default(now())
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+  apiKeys          ApiKey[]
+  conversations    Conversation[]
+  messages         Message[]
+  transactions     Transaction[]
+  usageLogs        UsageLog[]
+  userMemories     UserMemory[]
+  subscriptions    UserSubscription[]
+
+  @@map("users")
+}
+
+model ApiKey {
+  id           String     @id @default(cuid())
+  userId       String
+  key          String     @unique
+  name         String?
+  status       String     @default("active")
+  lastUsedAt   DateTime?
+  totalTokens  Int        @default(0)
+  requestCount Int        @default(0)
+  createdAt    DateTime   @default(now())
+  updatedAt    DateTime   @updatedAt
+  user         User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  usageLogs    UsageLog[]
+
+  @@index([userId])
+  @@index([key])
+  @@map("api_keys")
+}
+
+model Provider {
+  id           String        @id @default(cuid())
+  name         String        @unique
+  baseUrl      String
+  status       String        @default("active")
+  priority     Int           @default(1)
+  timeout      Int           @default(300000)
+  maxRetries   Int           @default(3)
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  models       Model[]
+  providerKeys ProviderKey[]
+
+  @@map("providers")
+}
+
+model ProviderKey {
+  id             String    @id @default(cuid())
+  providerId     String
+  key            String
+  keyPrefix      String
+  status         String    @default("active")
+  currentUsage   Int       @default(0)
+  maxUsage       Int       @default(1000000)
+  requestCount   Int       @default(0)
+  successCount   Int       @default(0)
+  errorCount     Int       @default(0)
+  lastError      String?
+  lastErrorAt    DateTime?
+  lastUsedAt     DateTime?
+  rateLimitReset DateTime?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  provider       Provider  @relation(fields: [providerId], references: [id], onDelete: Cascade)
+
+  @@index([providerId])
+  @@index([status])
+  @@map("provider_keys")
+}
+
+model Model {
+  id            String     @id @default(cuid())
+  providerId    String
+  name          String     @unique
+  displayName   String
+  description   String?
+  contextLength Int        @default(4096)
+  maxOutput     Int        @default(4096)
+  status        String     @default("active")
+  inputPrice    Float      @default(0)
+  outputPrice   Float      @default(0)
+  priority      Int        @default(1)
+  createdAt     DateTime   @default(now())
+  updatedAt     DateTime   @updatedAt
+  provider      Provider   @relation(fields: [providerId], references: [id], onDelete: Cascade)
+  usageLogs     UsageLog[]
+
+  @@index([providerId])
+  @@map("models")
+}
+
+model UsageLog {
+  id            String   @id @default(cuid())
+  userId        String
+  apiKeyId      String?
+  modelId       String
+  providerKeyId String?
+  inputTokens   Int      @default(0)
+  outputTokens  Int      @default(0)
+  totalTokens   Int      @default(0)
+  inputCost     Float    @default(0)
+  outputCost    Float    @default(0)
+  totalCost     Float    @default(0)
+  responseTime  Int      @default(0)
+  status        String   @default("success")
+  errorMessage  String?
+  createdAt     DateTime @default(now())
+  apiKey        ApiKey?  @relation(fields: [apiKeyId], references: [id])
+  model         Model    @relation(fields: [modelId], references: [id])
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([modelId])
+  @@index([createdAt])
+  @@map("usage_logs")
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  userId        String
+  type          String
+  amount        Float
+  balanceBefore Float
+  balanceAfter  Float
+  description   String?
+  reference     String?
+  status        String   @default("completed")
+  createdAt     DateTime @default(now())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([createdAt])
+  @@map("transactions")
+}
+
+model Subscription {
+  id                String             @id @default(cuid())
+  name              String             @unique
+  displayName       String
+  description       String?
+  price             Float              @default(0)
+  monthlyTokens     Int                @default(0)
+  dailyTokens       Int                @default(0)
+  rateLimit         Int                @default(60)
+  features          String             @default("")
+  status            String             @default("active")
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+  userSubscriptions UserSubscription[]
+
+  @@map("subscriptions")
+}
+
+model UserSubscription {
+  id             String       @id @default(cuid())
+  userId         String
+  subscriptionId String
+  status         String       @default("active")
+  startDate      DateTime     @default(now())
+  endDate        DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  subscription   Subscription @relation(fields: [subscriptionId], references: [id])
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_subscriptions")
+}
+
+model Setting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@map("settings")
+}
+
+model BrowsingSettings {
+  id                    String   @id @default(cuid())
+  browsingEnabled       Boolean  @default(true)
+  defaultSearchMode     String   @default("quick")
+  quickSearchSources    Int      @default(3)
+  deepSearchSources     Int      @default(10)
+  searchTimeout         Int      @default(30000)
+  pageReadTimeout       Int      @default(15000)
+  maxConcurrentRequests Int      @default(3)
+  searchProvider        String   @default("auto")
+  cacheEnabled          Boolean  @default(true)
+  cacheDuration         Int      @default(3600)
+  enableContentFilter   Boolean  @default(true)
+  maxResponseLength     Int      @default(50000)
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@map("browsing_settings")
+}
+
+model BrowsingSiteFilter {
+  id        String   @id @default(cuid())
+  type      String
+  domain    String
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@index([type])
+  @@map("browsing_site_filters")
+}
+
+model SearchCache {
+  id         String   @id @default(cuid())
+  query      String
+  results    String
+  searchMode String
+  hitCount   Int      @default(0)
+  createdAt  DateTime @default(now())
+  expiresAt  DateTime
+
+  @@index([query])
+  @@index([expiresAt])
+  @@map("search_cache")
+}
+
+model RateLimitLog {
+  id           String   @id @default(cuid())
+  identifier   String
+  endpoint     String
+  requestCount Int      @default(1)
+  windowStart  DateTime @default(now())
+  createdAt    DateTime @default(now())
+
+  @@index([identifier, windowStart])
+  @@map("rate_limit_logs")
+}
+
+model Conversation {
+  id            String               @id @default(cuid())
+  userId        String
+  title         String?
+  status        String               @default("active")
+  totalMessages Int                  @default(0)
+  totalTokens   Int                  @default(0)
+  lastMessageAt DateTime?
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+  summary       ConversationSummary?
+  user          User                 @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messages      Message[]
+
+  @@index([userId])
+  @@index([lastMessageAt])
+  @@map("conversations")
+}
+
+model Message {
+  id             String       @id @default(cuid())
+  conversationId String
+  userId         String
+  role           String
+  content        String
+  tokens         Int          @default(0)
+  embedding      String?
+  isSummarized   Boolean      @default(false)
+  metadata       String?
+  createdAt      DateTime     @default(now())
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  user           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([conversationId])
+  @@index([userId])
+  @@index([createdAt])
+  @@map("messages")
+}
+
+model ConversationSummary {
+  id             String       @id @default(cuid())
+  conversationId String       @unique
+  summary        String
+  keyPoints      String?
+  tokenCount     Int          @default(0)
+  messageRange   String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@map("conversation_summaries")
+}
+
+model UserMemory {
+  id                   String   @id @default(cuid())
+  userId               String
+  memoryType           String
+  memoryText           String
+  importance           Int      @default(1)
+  embedding            String?
+  sourceConversationId String?
+  isActive             Boolean  @default(true)
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([memoryType])
+  @@map("user_memories")
+}
+
+model MessageEmbedding {
+  id             String   @id @default(cuid())
+  messageId      String   @unique
+  embedding      String
+  embeddingModel String   @default("text-embedding-ada-002")
+  dimension      Int      @default(1536)
+  createdAt      DateTime @default(now())
+
+  @@index([messageId])
+  @@map("message_embeddings")
+}
+
+model Doc {
+  id          String   @id @default(cuid())
+  slug        String   @unique
+  title       String
+  content     String
+  category    String
+  order       Int      @default(0)
+  icon        String?
+  description String?
+  isPublished Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([category])
+  @@index([order])
+  @@map("docs")
+}
+
+model Wallet {
+  id            String         @id @default(cuid())
+  currency      String         @unique
+  ticker        String
+  address       String
+  webhookUrl    String?
+  minAmount     Float          @default(1)
+  status        String         @default("active")
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime       @updatedAt
+  paymentOrders PaymentOrder[]
+
+  @@map("wallets")
+}
+
+model PaymentOrder {
+  id              String    @id @default(cuid())
+  orderId         String    @unique
+  userId          String
+  currency        String
+  amount          Float
+  cryptoAmount    Float?
+  address         String
+  callbackUrl     String
+  pendingId       String?
+  qrCodeUrl       String?
+  status          String    @default("pending")
+  paymentReceived Float     @default(0)
+  transactionHash String?
+  expiresAt       DateTime?
+  paidAt          DateTime?
+  createdAt       DateTime  @default(now())
+  updatedAt       DateTime  @updatedAt
+  wallet          Wallet    @relation(fields: [currency], references: [currency])
+
+  @@index([userId])
+  @@index([status])
+  @@index([createdAt])
+  @@map("payment_orders")
+}

@@ -1,0 +1,268 @@
+/* Code Block Styles - ChatGPT-like */
+/* Syntax Highlighting - GitHub Dark Theme */
+
+/* Base code block styles */
+.markdown-content pre {
+  background: #0d1117 !important;
+  border-radius: 0.5rem;
+  margin: 0.75rem 0;
+  padding: 0 !important;
+  overflow-x: auto;
+}
+
+.markdown-content pre code {
+  font-family: 'Fira Code', 'JetBrains Mono', 'SF Mono', Monaco, 'Cascadia Code', Consolas, 'Liberation Mono', Menlo, monospace;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  tab-size: 2;
+  display: block;
+  padding: 1rem;
+}
+
+/* Inline code styles */
+.markdown-content code:not(pre code) {
+  background: rgba(110, 118, 129, 0.2);
+  color: #f97583;
+  padding: 0.2em 0.4em;
+  border-radius: 0.25rem;
+  font-family: 'Fira Code', 'JetBrains Mono', SFMono-Regular, Monaco, Consolas, monospace;
+  font-size: 0.85em;
+}
+
+/* Syntax Highlighting Colors - GitHub Dark */
+.hljs-comment,
+.hljs-quote {
+  color: #8b949e;
+  font-style: italic;
+}
+
+.hljs-keyword,
+.hljs-selector-tag,
+.hljs-subst {
+  color: #ff7b72;
+}
+
+.hljs-number,
+.hljs-literal,
+.hljs-variable,
+.hljs-template-variable,
+.hljs-tag .hljs-attr {
+  color: #79c0ff;
+}
+
+.hljs-string,
+.hljs-doctag {
+  color: #a5d6ff;
+}
+
+.hljs-title,
+.hljs-section,
+.hljs-selector-id {
+  color: #d2a8ff;
+}
+
+.hljs-type,
+.hljs-class .hljs-title {
+  color: #ffa657;
+}
+
+.hljs-tag,
+.hljs-name,
+.hljs-attribute {
+  color: #7ee787;
+}
+
+.hljs-regexp,
+.hljs-link {
+  color: #a5d6ff;
+}
+
+.hljs-symbol,
+.hljs-bullet {
+  color: #ffa657;
+}
+
+.hljs-built_in,
+.hljs-builtin-name {
+  color: #ffa657;
+}
+
+.hljs-meta {
+  color: #79c0ff;
+}
+
+.hljs-deletion {
+  background: #ffa19830;
+}
+
+.hljs-addition {
+  background: #56d36430;
+}
+
+.hljs-emphasis {
+  font-style: italic;
+}
+
+.hljs-strong {
+  font-weight: bold;
+}
+
+/* Language-specific highlighting */
+.hljs-javascript .hljs-title,
+.hljs-js .hljs-title,
+.hljs-typescript .hljs-title,
+.hljs-ts .hljs-title {
+  color: #d2a8ff;
+}
+
+.hljs-function .hljs-title {
+  color: #d2a8ff;
+}
+
+.hljs-params {
+  color: #ffa657;
+}
+
+.hljs-python .hljs-decorator,
+.hljs-py .hljs-decorator {
+  color: #ffa657;
+}
+
+.hljs-json .hljs-attr {
+  color: #79c0ff;
+}
+
+.hljs-json .hljs-string {
+  color: #a5d6ff;
+}
+
+.hljs-bash .hljs-variable,
+.hljs-shell .hljs-variable {
+  color: #79c0ff;
+}
+
+.hljs-sql .hljs-keyword {
+  color: #ff7b72;
+}
+
+.hljs-html .hljs-tag {
+  color: #7ee787;
+}
+
+.hljs-css .hljs-property {
+  color: #79c0ff;
+}
+
+.hljs-css .hljs-value {
+  color: #a5d6ff;
+}
+
+/* Scrollbar styling for code blocks */
+.markdown-content pre::-webkit-scrollbar {
+  height: 8px;
+  width: 8px;
+}
+
+.markdown-content pre::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.markdown-content pre::-webkit-scrollbar-thumb {
+  background: rgba(110, 118, 129, 0.4);
+  border-radius: 4px;
+}
+
+.markdown-content pre::-webkit-scrollbar-thumb:hover {
+  background: rgba(110, 118, 129, 0.6);
+}
+
+/* Line numbers styling */
+.code-line-number {
+  color: #484f58;
+  user-select: none;
+  text-align: right;
+  padding-right: 1rem;
+  min-width: 2.5rem;
+}
+
+/* Code line hover effect */
+.code-line:hover {
+  background: rgba(110, 118, 129, 0.1);
+}
+
+/* Markdown content prose overrides */
+.markdown-content.prose {
+  color: #c9d1d9;
+}
+
+.markdown-content.prose h1,
+.markdown-content.prose h2,
+.markdown-content.prose h3,
+.markdown-content.prose h4 {
+  color: #f0f6fc;
+  font-weight: 600;
+}
+
+.markdown-content.prose a {
+  color: #58a6ff;
+  text-decoration: none;
+}
+
+.markdown-content.prose a:hover {
+  text-decoration: underline;
+}
+
+.markdown-content.prose blockquote {
+  border-left-color: #3b82f6;
+  color: #8b949e;
+}
+
+.markdown-content.prose hr {
+  border-color: #30363d;
+}
+
+.markdown-content.prose table {
+  border-collapse: collapse;
+}
+
+.markdown-content.prose th {
+  background: #21262d;
+  border-color: #30363d;
+}
+
+.markdown-content.prose td {
+  border-color: #30363d;
+}
+
+/* Animation for copy button */
+@keyframes copied-animation {
+  0% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.05);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.copied-animation {
+  animation: copied-animation 0.2s ease-out;
+}
+
+/* Loading skeleton for code blocks */
+.code-skeleton {
+  background: linear-gradient(90deg, #21262d 25%, #30363d 50%, #21262d 75%);
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s ease-in-out infinite;
+}
+
+@keyframes skeleton-loading {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
